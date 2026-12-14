@@ -10,6 +10,8 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.logging.Logger;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 public class IncidentManager {
     private static final Logger LOG = Logger.getLogger(IncidentManager.class.getName());
@@ -221,6 +223,27 @@ public class IncidentManager {
 
     private String generateIncidentId() {
         return "INC" + idCounter.incrementAndGet();
+    }
+
+    public synchronized Map<String, List<RescueTeam>> searchPendingIncidentsConcurrently()
+            throws InterruptedException {
+        List<RescueIncident> pending = getIncidentsByStatus(IncidentStatus.PENDING_ASSIGNMENT);
+        ExecutorService pool = Executors.newFixedThreadPool(4);
+        Map<String, Future<List<RescueTeam>>> searches = new LinkedHashMap<>();
+        for (RescueIncident incident : pending) {
+            searches.put(incident.getIncidentId(),
+                    pool.submit(() -> matcher.findSuitableTeams(incident, teams)));
+        }
+        Map<String, List<RescueTeam>> results = new LinkedHashMap<>();
+        for (Map.Entry<String, Future<List<RescueTeam>>> entry : searches.entrySet()) {
+            try {
+                results.put(entry.getKey(), entry.getValue().get());
+            } catch (ExecutionException e) {
+                LOG.warning("Team search failed for " + entry.getKey() + ": " + e.getMessage());
+            }
+        }
+        pool.shutdown();
+        return results;
     }
 }
 
