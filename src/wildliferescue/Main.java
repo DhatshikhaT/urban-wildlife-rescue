@@ -32,8 +32,10 @@ public class Main {
             System.out.println("5. Update Incident Status");
             System.out.println("6. Generate Rescue Report");
             System.out.println("7. Concurrency");
+            System.out.println("8. Search Teams for Pending Incidents");
             System.out.println("0 for Exit");
-            int choice = askInt("Choose: ", 0, 7);
+            System.out.println();
+            int choice = askInt("Choose: ", 0, 8);
             try {
                 switch (choice) {
                     case 1 -> reportIncident(manager);
@@ -46,6 +48,7 @@ public class Main {
                         System.out.println("Report saved to data/report.txt");
                     }
                     case 7 -> concurrencyDemo(manager);
+                    case 8 -> searchPending(manager);
                     default -> running = false;
                 }
             } catch (RescueException | IllegalArgumentException e) {
@@ -56,37 +59,43 @@ public class Main {
                 Thread.currentThread().interrupt();
             }
         }
-        System.out.println("Goodbye.");
+        System.out.println("Thank you for visiting! We appreiate your time. Have a great day!");
     }
 
     private static void reportIncident(IncidentManager manager)
             throws RescueException, IOException {
         String location = ask("Location: ");
-        boolean danger = askInt("Immediate danger? " + "1 Yes  " + "2 No: ", 1, 2) == 1;
-        AnimalType type = AnimalType.values()[askInt("Animal 1 Bird 2 Reptile 3 Mammal: ", 1, 3) - 1];
-        Condition condition = Condition.values()[askInt(
-                "Condition 1 Injured 2 Trapped 3 Displaced 4 Abandoned: ", 1, 4) - 1];
+        boolean danger = askInt("Immediate danger? " + "Press 1 - Yes | Press 2 - No \n" +
+                "Choose Number: ", 1, 2) == 1;
+        AnimalType type = AnimalType.values()[askInt("... Animal ...\n " +
+                "Press 1 - Bird | Press 2 - Reptile | Press 3 - Mammal \n" +
+                "Choose Number: ", 1, 3) - 1];
+        Condition condition = Condition.values()[askInt("... Condition ...\n " +
+                "Press 1 - Injured | Press 2 - Trapped | Press 3 - Displaced | Press 4 - Abandoned \n" +
+                "Choose Number: ", 1, 4) - 1];
         int count = askInt("Number of animals: ", 1, 500);
-        String requirements = ask("Special requirements (comma separated, or - for none): ");
+        String requirements = ask("Special requirements: ");
         List<String> special = requirements.equals("-") ? new ArrayList<>() : splitComma(requirements);
         String name = ask("Your name: ");
         String contact = ask("Contact number: ");
         Reporter reporter;
-        if (askInt("Reporter 1 Public  2 Staff: ", 1, 2) == 2) {
+        if (askInt("... Reporter ...\n " +
+                "Press 1 - Public | Press 2 - Staff \n" +
+                "Choose Number: ", 1, 2) == 2) {
             reporter = new StaffReporter(name, contact, ask("Staff ID: "));
         } else {
             reporter = new PublicReporter(name, contact);
         }
         RescueIncident incident = manager.reportIncident(location, danger, special, reporter,
                 new Animal(type, condition, count));
-        System.out.println("Incident saved. ID " + incident.getIncidentId() + ", priority "
-                + incident.getPriorityLevel() + " (score " + incident.getPriorityScore() + ")");
+        System.out.println("Incident Saved Successfully. ID " + incident.getIncidentId() + ", Priority "
+                + incident.getPriorityLevel() + " (Score " + incident.getPriorityScore() + ")");
     }
 
     private static void viewIncidents(RescueCoordinator coordinator) {
         List<RescueIncident> list = coordinator.viewIncidents();
         if (list.isEmpty()) {
-            System.out.println("No incidents recorded yet");
+            System.out.println("No Incidents Recorded Yet");
             return;
         }
         for (RescueIncident i : list) {
@@ -104,29 +113,29 @@ public class Main {
         for (String t : splitComma(ask("Animal categories (BIRD, REPTILE, MAMMAL): "))) {
             types.add(AnimalType.valueOf(t.toUpperCase()));
         }
-        Set<String> skills = new HashSet<>(splitComma(ask("Rescue skills (comma separated): ")));
+        Set<String> skills = new HashSet<>(splitComma(ask("Rescue skills: ")));
         List<Equipment> gear = new ArrayList<>();
         int number = 1;
-        for (String item : splitComma(ask("Equipment names (comma separated): "))) {
+        for (String item : splitComma(ask("Equipment names: "))) {
             gear.add(new Equipment(id + "-E" + number++, item));
         }
         int max = askInt("Maximum simultaneous incidents: ", 1, 50);
         coordinator.registerTeam(id, members, types, skills, gear, max);
-        System.out.println("Team registered");
+        System.out.println("Team Registered Successfully");
     }
 
     private static void assignTeam(IncidentManager manager, RescueCoordinator coordinator)
             throws RescueException, IOException {
         viewIncidents(coordinator);
-        RescueIncident incident = manager.findIncident(ask("Incident ID to assign: "));
+        RescueIncident incident = manager.findIncident(ask("Incident ID to Assign: "));
         if (incident.getStatus() != IncidentStatus.REPORTED
                 && incident.getStatus() != IncidentStatus.PENDING_ASSIGNMENT) {
-            System.out.println("This incident is already " + incident.getStatus());
+            System.out.println("This Incident is already " + incident.getStatus());
             return;
         }
         List<RescueTeam> matches = coordinator.searchTeams(incident);
         if (matches.isEmpty()) {
-            System.out.println("No suitable team found. Incident marked Pending Assignment.");
+            System.out.println("No suitable team found. Incident Marked Pending Assignment.");
             return;
         }
         for (int i = 0; i < matches.size(); i++) {
@@ -134,7 +143,7 @@ public class Main {
             System.out.println((i + 1) + " " + t.getTeamId() + " workload " + t.getCurrentWorkload()
                     + "/" + t.getMaximumIncidents());
         }
-        RescueTeam chosen = matches.get(askInt("Select a team: ", 1, matches.size()) - 1);
+        RescueTeam chosen = matches.get(askInt("Select a Team: ", 1, matches.size()) - 1);
         coordinator.assignTeam(incident, chosen);
         System.out.println("Team " + chosen.getTeamId() + " assigned to " + incident.getIncidentId());
     }
@@ -142,9 +151,8 @@ public class Main {
     private static void completeIncident(IncidentManager manager) throws RescueException, IOException {
         String id = ask("Incident ID: ");
         manager.updateStatus(id, IncidentStatus.COMPLETED);
-        System.out.println("Incident marked Completed and team released");
+        System.out.println("Incident Marked Completed and Team Released");
     }
-
 
     private static void concurrencyDemo(IncidentManager manager) throws IOException, InterruptedException {
         List<RescueIncident> reports = new ArrayList<>();
@@ -161,6 +169,15 @@ public class Main {
         }
     }
 
+    private static void searchPending(IncidentManager manager) throws InterruptedException {
+        var results = manager.searchPendingIncidentsConcurrently();
+        if (results.isEmpty()) {
+            System.out.println("No Pending Incidents");
+        }
+        results.forEach((id, teams) -> System.out.println(id + " -> " + teams.size()
+                + " suitable team(s)"));
+    }
+
     private static String ask(String prompt) {
         while (true) {
             System.out.print(prompt);
@@ -168,7 +185,7 @@ public class Main {
             if (!text.isEmpty()) {
                 return text;
             }
-            System.out.println("This value cannot be empty.");
+            System.out.println("This Value cannot be Empty.");
         }
     }
 
