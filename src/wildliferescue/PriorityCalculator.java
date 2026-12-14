@@ -9,7 +9,7 @@ public class PriorityCalculator {
         int score = switch(animal.getCondition()) {
             case INJURED -> 30;
             case TRAPPED -> 25;
-            case ABOUNDED -> 15;
+            case ABANDONED -> 15;
             case DISPLACED -> 10;
         };
         if(immediateDanger){
