@@ -4,5 +4,5 @@ public enum Condition {
     INJURED,
     TRAPPED,
     DISPLACED,
-    ABOUNDED
+    ABANDONED
 }
