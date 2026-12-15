@@ -1,0 +1,5 @@
+teamId,members,animalCategories,rescueSkills,equipment,status,maximumIncidents,currentWorkload
+T001,Amal;Kasun,BIRD;MAMMAL,Climbing;First aid,E1:Climbing rope;E2:Animal carrier,AVAILABLE,2,0
+T002,Nadee;Ruwan;Sam,REPTILE;MAMMAL,Handling;Capture,E3:Snake tongs;E4:Animal carrier,AVAILABLE,3,1
+T003,Isuru,BIRD,Rooftop rescue,E5:Climbing rope,UNAVAILABLE,1,0
+T004,Dilini;Hasitha,MAMMAL,First aid;Capture,E6:Animal carrier;E7:Capture net,AVAILABLE,2,0
