@@ -75,8 +75,10 @@ urban-wildlife-rescue/
 |7	| Creates five demo reports and calculates their priorities in parallel threads (the demo incidents are saved in `incidents.csv`) |
 |8	| Searches teams for every pending incident in parallel and shows how many teams suit each                                       | 
 |0	| Saves nothing extra and exits (data is already saved after each change)                                                        | 
+
 Every question is validated. An empty answer or an out-of-range number is rejected and the question is repeated.
-Example session
+
+**Example session**
 ```
 Choose: 1
 Location: Galle Road Colombo 03
