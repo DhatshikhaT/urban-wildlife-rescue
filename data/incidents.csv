@@ -1,0 +1,6 @@
+incidentId,location,immediateDanger,specialRequirements,reporterType,reporterName,reporterContact,staffId,animalType,condition,count,priorityScore,priorityLevel,status,reportedTime,assignedTeamId
+INC1001,Colombo 03,true,Animal carrier,PUBLIC,Nimal,0771234567,,MAMMAL,INJURED,1,85,CRITICAL,REPORTED,2026-12-08T10:15:00,
+INC1002,Galle,false,,STAFF,Kamal,0712345678,S014,BIRD,DISPLACED,2,20,LOW,REPORTED,2026-12-08T11:40:00,
+INC1003,Kelani,true,Snake tongs,PUBLIC,Anusha,0765550123,,REPTILE,TRAPPED,1,80,CRITICAL,ASSIGNED,2026-12-08T12:05:00,T002
+INC1004,Nugegoda,false,Climbing rope,PUBLIC,Ruwani,0779988776,,BIRD,TRAPPED,3,60,HIGH,COMPLETED,2026-12-07T09:30:00,T001
+INC1005,Dehiwala,false,Boat,STAFF,Sunil,0701122334,S021,MAMMAL,ABANDONED,1,20,LOW,PENDING_ASSIGNMENT,2026-12-08T13:20:00,
