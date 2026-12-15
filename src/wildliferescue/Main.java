@@ -23,6 +23,7 @@ public class Main {
         }
         boolean running = true;
         while (running) {
+            System.out.println();
             System.out.println("=== Urban Wildlife Rescue ===");
             System.out.println();
             System.out.println("1. Report Incident");
@@ -32,8 +33,8 @@ public class Main {
             System.out.println("5. Update Incident Status");
             System.out.println("6. Generate Rescue Report");
             System.out.println("7. Concurrency");
-            System.out.println("8. Search Teams for Pending Incidents");
-            System.out.println("0 for Exit");
+            System.out.println("8. Search Pending Incidents");
+            System.out.println("Press 0 to Exit");
             System.out.println();
             int choice = askInt("Choose: ", 0, 8);
             try {
@@ -44,6 +45,9 @@ public class Main {
                     case 4 -> assignTeam(manager, coordinator);
                     case 5 -> completeIncident(manager);
                     case 6 -> {
+                        System.out.println();
+                        System.out.println("***** 6. Generate Rescue Report *****");
+                        System.out.println();
                         coordinator.generateReport("data/report.txt");
                         System.out.println("Report saved to data/report.txt");
                     }
@@ -64,6 +68,9 @@ public class Main {
 
     private static void reportIncident(IncidentManager manager)
             throws RescueException, IOException {
+        System.out.println();
+        System.out.println("***** 1. Report Incident *****");
+        System.out.println();
         String location = ask("Location: ");
         boolean danger = askInt("Immediate danger? " + "Press 1 - Yes | Press 2 - No \n" +
                 "Choose Number: ", 1, 2) == 1;
@@ -93,6 +100,9 @@ public class Main {
     }
 
     private static void viewIncidents(RescueCoordinator coordinator) {
+        System.out.println();
+        System.out.println("***** View Incident *****");
+        System.out.println();
         List<RescueIncident> list = coordinator.viewIncidents();
         if (list.isEmpty()) {
             System.out.println("No Incidents Recorded Yet");
@@ -107,8 +117,11 @@ public class Main {
 
     private static void registerTeam(RescueCoordinator coordinator)
             throws RescueException, IOException {
+        System.out.println();
+        System.out.println("***** 3. Register rescue Team *****");
+        System.out.println();
         String id = ask("Team ID: ");
-        List<String> members = splitComma(ask("Members (comma separated): "));
+        List<String> members = splitComma(ask("Members: "));
         Set<AnimalType> types = new HashSet<>();
         for (String t : splitComma(ask("Animal categories (BIRD, REPTILE, MAMMAL): "))) {
             types.add(AnimalType.valueOf(t.toUpperCase()));
@@ -126,7 +139,11 @@ public class Main {
 
     private static void assignTeam(IncidentManager manager, RescueCoordinator coordinator)
             throws RescueException, IOException {
+        System.out.println();
+        System.out.println("***** 4. Assign Rescue Team *****");
+        System.out.println();
         viewIncidents(coordinator);
+        System.out.println();
         RescueIncident incident = manager.findIncident(ask("Incident ID to Assign: "));
         if (incident.getStatus() != IncidentStatus.REPORTED
                 && incident.getStatus() != IncidentStatus.PENDING_ASSIGNMENT) {
@@ -149,12 +166,18 @@ public class Main {
     }
 
     private static void completeIncident(IncidentManager manager) throws RescueException, IOException {
+        System.out.println();
+        System.out.println("***** 5. Update Incident Status *****");
+        System.out.println();
         String id = ask("Incident ID: ");
         manager.updateStatus(id, IncidentStatus.COMPLETED);
         System.out.println("Incident Marked Completed and Team Released");
     }
 
     private static void concurrencyDemo(IncidentManager manager) throws IOException, InterruptedException {
+        System.out.println();
+        System.out.println("***** 7. Concurrency *****");
+        System.out.println();
         List<RescueIncident> reports = new ArrayList<>();
         long stamp = System.currentTimeMillis() % 100000;
         for (int i = 1; i <= 5; i++) {
@@ -170,6 +193,9 @@ public class Main {
     }
 
     private static void searchPending(IncidentManager manager) throws InterruptedException {
+        System.out.println();
+        System.out.println("***** 8. Search Teams for Pending Incidents *****");
+        System.out.println();
         var results = manager.searchPendingIncidentsConcurrently();
         if (results.isEmpty()) {
             System.out.println("No Pending Incidents");
