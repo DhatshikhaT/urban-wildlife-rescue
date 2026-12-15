@@ -18,7 +18,7 @@ public class RescueTeam implements CsvRecord {
 
     public RescueTeam(String teamId, List<String> members, Set<AnimalType> animalCategoreies,
                       Set<String> rescueSkills, List<Equipment> equipment, int maximumIncidents)
-        throws InvalidTeamException {
+            throws InvalidTeamException {
         if (teamId == null || teamId.isBlank()){
             throw new InvalidTeamException("Team ID cannot be blank");
         }
@@ -121,16 +121,16 @@ public class RescueTeam implements CsvRecord {
     public String toCsvLine() {
         String types = animalCategoreies.stream().map(Enum::name).collect(Collectors.joining(";"));
         String gear = equipment.stream()
-                .map(e -> CsvRecord.clean(e.getEquipmentId()) + ": " + CsvRecord.clean(e.getName()))
+                .map(e -> CsvRecord.clean(e.getEquipmentId()) + ":" + CsvRecord.clean(e.getName()))
                 .collect(Collectors.joining(";"));
-    return String.join(",",
-            teamId,
-            CsvRecord.clean(String.join(";", members)),
-            types,
-            CsvRecord.clean(String.join(";", rescueSkills)),
-            gear,
-            status.name(),
-            String.valueOf(maximumIncidents),
-            String.valueOf(currentWorkload));
+        return String.join(",",
+                teamId,
+                CsvRecord.clean(String.join(";", members)),
+                types,
+                CsvRecord.clean(String.join(";", rescueSkills)),
+                gear,
+                status.name(),
+                String.valueOf(maximumIncidents),
+                String.valueOf(currentWorkload));
     }
 }
